@@ -19,7 +19,6 @@
     "koa": "^2.14.2",
     "lodash": "^4.17.21",
     "nodemon": "^3.0.0",
-    "script-hub": "file:",
     "tough-cookie": "^4.0.0"
   },
   "packageManager": "pnpm@9.1.0"

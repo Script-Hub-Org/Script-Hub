@@ -31,7 +31,13 @@ const stepCheck = () => {
     .split('\n')
 
   // check if any files in the app, or in any shared packages have changed
-  const shouldBuild = fileNameList.some(file => file.startsWith(`script-hub`) || file.startsWith('preview'))
+  const shouldBuild = fileNameList.some(
+    file =>
+      file === 'package.json' ||
+      file === 'pnpm-lock.yaml' ||
+      file.startsWith('script-hub') ||
+      file.startsWith('preview')
+  )
 
   if (shouldBuild) {
     return continueBuild()

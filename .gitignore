@@ -157,6 +157,7 @@ packages/api/payloadConfig.json
 !boxjs-dev.json
 !boxjs-test.json
 /*.yaml
+!/pnpm-lock.yaml
 test.js
 
 ql.js
