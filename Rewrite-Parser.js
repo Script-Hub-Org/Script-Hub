@@ -3672,6 +3672,23 @@ function isLoonArgumentList(str) {
   return /^\s*\[(?:\s*\{[^{}]+\}\s*,?)+\]\s*$/.test(stripWrapQuote(str))
 }
 
+function getLoonObjectArgumentKeys(str) {
+  const value = stripWrapQuote(str).trim()
+  const matched = value.match(/^\{\s*([^{}]+)\s*\}$/)
+  if (!matched) return []
+
+  const keys = splitTopLevel(matched[1], ',').map(item => item.trim())
+  const declaredKeys = new Set(sgArg.filter(item => item.noteK !== '#').map(item => item.key))
+  if (
+    keys.length === 0 ||
+    keys.some(key => !key || !declaredKeys.has(key)) ||
+    new Set(keys).size !== keys.length
+  ) {
+    return []
+  }
+  return keys
+}
+
 function isLoonArgumentContainer(str) {
   return /^\s*\[[\s\S]*\]\s*$/.test(stripWrapQuote(str))
 }
@@ -3818,6 +3835,11 @@ function getSurgeTemplateArgumentListKeys(str) {
 
 function normalizeScriptArgument(jsarg, targetApp) {
   if (!jsarg) return jsarg
+  const loonObjectKeys = getLoonObjectArgumentKeys(jsarg)
+  if (targetApp == 'surge-module' && loonObjectKeys.length > 0) {
+    const queryArgument = loonObjectKeys.map(key => `${key}={${key}}`).join('&')
+    return JSON.stringify(queryArgument)
+  }
   const loonKeys = getLoonArgumentKeys(jsarg)
   if ((targetApp == 'surge-module' || targetApp == 'shadowrocket-module') && loonKeys.length > 0) {
     // 输出阶段会统一将已声明参数提升为 {{{name}}}；这里保留单层模板，
