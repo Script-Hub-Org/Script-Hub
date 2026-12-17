@@ -1012,6 +1012,28 @@ test('Loon argument options are preserved in Surge arguments-desc', async () => 
   assert.match(body, /captionLang: 字幕语言\\n字幕语言\\n可选值: zh-Hans, zh-Hant/)
 })
 
+test('Loon legacy object arguments serialize as named Surge module parameters', async () => {
+  const source = [
+    '#!name=legacy object arguments',
+    '[Argument]',
+    'removeA = switch, true, tag=Remove A',
+    'removeB = switch, false, tag=Remove B',
+    'removeC = switch, true, tag=Remove C',
+    '[Script]',
+    'http-response ^https?://example[.]com/multi script-path=https://example.com/script.js, requires-body=true, timeout=10, tag=multi, argument={removeA,removeB}',
+    'http-response ^https?://example[.]com/single script-path=https://example.com/script.js, requires-body=true, timeout=10, tag=single, argument={removeC}',
+    'http-response ^https?://example[.]com/plain script-path=https://example.com/script.js, tag=plain, argument="mode=manual"',
+  ].join('\n')
+
+  for (const [label, runtimeParser] of [['Beta', parser], ['stable', stableParser]]) {
+    const { body } = await convert(source, 'surge-module', {}, 'loon-plugin', {}, { parser: runtimeParser })
+    assert.match(body, /#!arguments=removeA:true,removeB:false,removeC:true/, `${label} keeps declared module defaults`)
+    assert.ok(body.includes('argument="removeA={{{removeA}}}&removeB={{{removeB}}}"'), `${label} names every multi-key parameter`)
+    assert.ok(body.includes('argument="removeC={{{removeC}}}"'), `${label} names a single parameter`)
+    assert.ok(body.includes('argument="mode=manual"'), `${label} preserves ordinary string arguments`)
+  }
+})
+
 test('Beta does not double-wrap declared Surge template arguments', async () => {
   const source = [
     '#!name=哔哩哔哩增强',
